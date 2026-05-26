@@ -1,0 +1,4 @@
+# Credentials — NEVER push these
+*.json
+.env
+__pycache__/

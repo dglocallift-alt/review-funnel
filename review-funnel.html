@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>How Was Your Experience?</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f8f9fa;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+            max-width: 420px;
+            width: 100%;
+            padding: 40px 32px;
+            text-align: center;
+        }
+
+        .business-name {
+            font-size: 1.6em;
+            font-weight: 700;
+            color: #1a1a1a;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            font-size: 1em;
+            color: #666;
+            margin-bottom: 32px;
+        }
+
+        .question {
+            font-size: 1.15em;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 24px;
+        }
+
+        /* Star Rating */
+        .stars {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 32px;
+        }
+
+        .star {
+            font-size: 48px;
+            cursor: pointer;
+            transition: transform 0.15s, color 0.15s;
+            color: #ddd;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .star:hover,
+        .star.active {
+            color: #f5a623;
+            transform: scale(1.15);
+        }
+
+        .star.active {
+            transform: scale(1.1);
+        }
+
+        /* Submit button (shown after selecting stars) */
+        .submit-btn {
+            display: none;
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.05em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+            color: white;
+        }
+
+        .submit-btn.positive {
+            background: #34a853;
+        }
+
+        .submit-btn.positive:hover {
+            background: #2d9249;
+        }
+
+        .submit-btn.negative {
+            background: #5a6875;
+        }
+
+        .submit-btn.negative:hover {
+            background: #4a5865;
+        }
+
+        .submit-btn:active {
+            transform: scale(0.98);
+        }
+
+        .submit-btn.show {
+            display: block;
+        }
+
+        /* Rating label */
+        .rating-label {
+            font-size: 0.95em;
+            color: #888;
+            margin-bottom: 16px;
+            min-height: 24px;
+        }
+
+        /* ========== FEEDBACK FORM (hidden by default) ========== */
+        .feedback-screen {
+            display: none;
+        }
+
+        .feedback-screen.show {
+            display: block;
+        }
+
+        .feedback-screen h2 {
+            font-size: 1.3em;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .feedback-screen p {
+            font-size: 0.95em;
+            color: #666;
+            margin-bottom: 24px;
+            line-height: 1.5;
+        }
+
+        .feedback-form textarea {
+            width: 100%;
+            min-height: 120px;
+            padding: 14px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 0.95em;
+            font-family: inherit;
+            resize: vertical;
+            outline: none;
+            transition: border-color 0.2s;
+            margin-bottom: 16px;
+        }
+
+        .feedback-form textarea:focus {
+            border-color: #5a6875;
+        }
+
+        .feedback-submit {
+            width: 100%;
+            padding: 14px;
+            background: #5a6875;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.05em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .feedback-submit:hover {
+            background: #4a5865;
+        }
+
+        /* ========== THANK YOU SCREEN ========== */
+        .thankyou-screen {
+            display: none;
+        }
+
+        .thankyou-screen.show {
+            display: block;
+        }
+
+        .thankyou-screen .checkmark {
+            font-size: 64px;
+            margin-bottom: 16px;
+        }
+
+        .thankyou-screen h2 {
+            font-size: 1.3em;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .thankyou-screen p {
+            font-size: 0.95em;
+            color: #666;
+            line-height: 1.5;
+        }
+
+        /* Powered by */
+        .powered-by {
+            margin-top: 32px;
+            font-size: 0.72em;
+            color: #ccc;
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+
+    <!-- ===== RATING SCREEN ===== -->
+    <div class="rating-screen" id="ratingScreen">
+        <div class="business-name" id="businessName">Bella's Kitchen</div>
+        <div class="subtitle">Thanks for visiting us today!</div>
+        <div class="question">How was your experience?</div>
+
+        <div class="stars" id="stars">
+            <span class="star" data-value="1">★</span>
+            <span class="star" data-value="2">★</span>
+            <span class="star" data-value="3">★</span>
+            <span class="star" data-value="4">★</span>
+            <span class="star" data-value="5">★</span>
+        </div>
+
+        <div class="rating-label" id="ratingLabel"></div>
+
+        <button class="submit-btn" id="submitBtn" onclick="handleSubmit()">Continue</button>
+    </div>
+
+    <!-- ===== FEEDBACK SCREEN (1-3 stars) ===== -->
+    <div class="feedback-screen" id="feedbackScreen">
+        <h2>We're sorry to hear that</h2>
+        <p>Your feedback helps us improve. Tell us what went wrong and we'll work on it.</p>
+
+        <div class="feedback-form">
+            <textarea id="feedbackText" placeholder="What could we have done better?"></textarea>
+            <button class="feedback-submit" onclick="submitFeedback()">Send Feedback</button>
+        </div>
+    </div>
+
+    <!-- ===== THANK YOU SCREEN ===== -->
+    <div class="thankyou-screen" id="thankyouScreen">
+        <div class="checkmark">✅</div>
+        <h2>Thank you!</h2>
+        <p>We appreciate you taking the time to share your feedback. It means a lot to us.</p>
+    </div>
+
+    <div class="powered-by">Powered by DG LocalLift</div>
+</div>
+
+<script>
+    // ============================================================
+    // CONFIGURATION — Change these per client
+    // ============================================================
+    const CONFIG = {
+        businessName: "Bella's Kitchen",
+        googleReviewUrl: "https://g.page/r/your-google-review-link",
+        // Stars threshold: this number and above go to Google
+        positiveThreshold: 4
+    };
+
+    // ============================================================
+    // You can also pass config via URL parameters:
+    // review-funnel.html?biz=Bella's Kitchen&url=https://g.page/r/xxx
+    // ============================================================
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("biz")) CONFIG.businessName = decodeURIComponent(params.get("biz"));
+    if (params.get("url")) CONFIG.googleReviewUrl = decodeURIComponent(params.get("url"));
+
+    // Set business name
+    document.getElementById("businessName").textContent = CONFIG.businessName;
+
+    // ============================================================
+    // STAR RATING LOGIC
+    // ============================================================
+    let selectedRating = 0;
+
+    const ratingLabels = {
+        1: "Poor",
+        2: "Below Average",
+        3: "Average",
+        4: "Great!",
+        5: "Excellent!"
+    };
+
+    const stars = document.querySelectorAll(".star");
+    const submitBtn = document.getElementById("submitBtn");
+    const ratingLabel = document.getElementById("ratingLabel");
+
+    stars.forEach(star => {
+        star.addEventListener("click", () => {
+            selectedRating = parseInt(star.dataset.value);
+            updateStars();
+        });
+
+        star.addEventListener("mouseenter", () => {
+            const hoverVal = parseInt(star.dataset.value);
+            stars.forEach(s => {
+                s.style.color = parseInt(s.dataset.value) <= hoverVal ? "#f5a623" : "#ddd";
+            });
+            ratingLabel.textContent = ratingLabels[hoverVal];
+        });
+    });
+
+    document.getElementById("stars").addEventListener("mouseleave", () => {
+        updateStars();
+    });
+
+    function updateStars() {
+        stars.forEach(s => {
+            const val = parseInt(s.dataset.value);
+            if (val <= selectedRating) {
+                s.classList.add("active");
+                s.style.color = "#f5a623";
+            } else {
+                s.classList.remove("active");
+                s.style.color = "#ddd";
+            }
+        });
+
+        if (selectedRating > 0) {
+            submitBtn.classList.add("show");
+            ratingLabel.textContent = ratingLabels[selectedRating];
+
+            if (selectedRating >= CONFIG.positiveThreshold) {
+                submitBtn.textContent = "Leave us a Google Review ⭐";
+                submitBtn.className = "submit-btn show positive";
+            } else {
+                submitBtn.textContent = "Share Your Feedback";
+                submitBtn.className = "submit-btn show negative";
+            }
+        }
+    }
+
+    // ============================================================
+    // SUBMIT LOGIC
+    // ============================================================
+    function handleSubmit() {
+        if (selectedRating >= CONFIG.positiveThreshold) {
+            // 4-5 stars → go to Google Reviews
+            window.location.href = CONFIG.googleReviewUrl;
+        } else {
+            // 1-3 stars → show private feedback form
+            document.getElementById("ratingScreen").style.display = "none";
+            document.getElementById("feedbackScreen").classList.add("show");
+        }
+    }
+
+    function submitFeedback() {
+        const feedback = document.getElementById("feedbackText").value.trim();
+
+        // For now, just show thank you.
+        // In production, send this to the business owner via email/Airtable/webhook
+        // Example: POST to a webhook URL with { rating, feedback, businessName }
+
+        document.getElementById("feedbackScreen").classList.remove("show");
+        document.getElementById("feedbackScreen").style.display = "none";
+        document.getElementById("thankyouScreen").classList.add("show");
+
+        // Log to console for demo purposes
+        console.log("Private feedback received:", {
+            business: CONFIG.businessName,
+            rating: selectedRating,
+            feedback: feedback
+        });
+    }
+</script>
+
+</body>
+</html>
